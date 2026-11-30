@@ -13,6 +13,7 @@ semillas:
   entrenamiento: [0, 1, 2, 3, 4]       # 5 semillas
   evaluacion_inicio: 1000              # los episodios de evaluación usan semillas 1000, 1001, ...
   episodios_evaluacion: 50
+  validacion_inicio: 2000              # semillas 2000... para elegir ajustes (no son las del examen final)
 
 baselines:
   base_stock:
@@ -33,3 +34,8 @@ q_learning:
   eps_final: 0.05
   decaimiento: 0.999
   episodios: 3000
+
+barrido_q:
+  alfa: [0.01, 0.05, 0.1, 0.3, 0.5]                 # tamaño del pasito (5 valores)
+  decaimiento: [0.99, 0.995, 0.999, 0.9995, 0.9999] # lo rápido que baja la exploración (5 valores)
+  procesos: 24                                      # pruebas que se hacen a la vez
