@@ -28,8 +28,8 @@ tramos:
   pedidos_en_camino: [50, 120, 200, 300]
 
 q_learning:
-  alfa: 0.05
-  gamma: 0.99
+  alfa: 0.5       # antes 0.05
+  gamma: 0.9      # antes 0.99
   eps_inicial: 1.0
   eps_final: 0.05
   decaimiento: 0.999
