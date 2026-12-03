@@ -18,7 +18,7 @@ con demanda aleatoria. Se comparan dos métodos programados desde cero (**Q-lear
 | Baselines (azar y base-stock) | hecho |
 | Discretización del estado (625 situaciones) | hecho |
 | Q-learning con tabla (5 semillas, evaluación voraz aparte) | hecho |
-| Barrido de hiperparámetros del Q-learning (α y bajada de ε, 5×5×5 semillas) | hecho |
+| Barrido de hiperparámetros del Q-learning en tres rondas (α–ε, α–γ, ritmo de ε) | hecho |
 | DQN | pendiente |
 | Double DQN, comparación CPU/GPU, reward shaping, vídeo | pendiente |
 
@@ -42,9 +42,12 @@ python tests/test_entorno.py          # pruebas rápidas del entorno
 python tests/test_discretizador.py    # pruebas de los tramos
 python tests/test_agente_q.py         # pruebas de la fórmula del Q-learning
 python scripts/run_baselines.py       # azar, azar con 125 acciones y base-stock -> results/baselines.csv
-python scripts/barrido_q.py           # barrido de hiperparámetros (en paralelo) -> results/barrido_q.csv
-python scripts/entrenar_q.py          # Q-learning con 5 semillas y examen final -> results/q_*.csv y results/models/
-python scripts/graficas_q.py          # figuras -> results/figures/
+python scripts/barrido_q.py           # barrido inicial α–ε (5x5x5 semillas) -> results/barrido_q.csv
+python scripts/barrido_alfa_gamma.py  # ronda 1: α frente a γ (5x5x10 semillas) -> results/barrido_alfa_gamma.csv
+python scripts/barrido_epsilon.py     # ronda 2: ritmo de bajada de ε con el mejor (α, γ) -> results/barrido_epsilon.csv
+python scripts/entrenar_q.py          # Q-learning con los ajustes elegidos, 5 semillas y examen final -> results/q_*.csv y results/models/
+python scripts/graficas_q.py          # figuras del barrido inicial y de la curva de aprendizaje -> results/figures/
+python scripts/grafica_alfa_gamma.py  # mapa de colores de la ronda 1 -> results/figures/
 ```
 
 Las semillas son fijas: reejecutar `entrenar_q.py` da exactamente las mismas tablas guardadas.
@@ -67,10 +70,25 @@ videos/         vídeo del agente en acción (pendiente)
 
 - **Estado:** 15 números (stock de cada almacén, pedidos en camino, demanda reciente). Para la tabla se agrupan en tramos.
 - **Acciones:** 3 pedidos (tienda, distribuidor, fábrica), cada uno con 5 niveles (`[0, 10, 20, 40, 80]`) → 125 acciones.
-- **Recompensa:** beneficio de cada día. **γ** = 0,99 (fijo en el barrido del Q-learning; el barrido varía α y la bajada de ε).
+- **Recompensa:** beneficio de cada día. **γ** = 0,9 (elegido en el barrido; ver más abajo).
 - **Final:** 30 días, truncamiento por tiempo (no es estado terminal).
 
 ## Resultados (provisionales hasta terminar la DQN)
+
+### Barrido de hiperparámetros del Q-learning
+
+Se hizo en tres rondas, siempre evaluando con semillas de **validación** (2000–2049), distintas de las del examen final:
+
+1. **Barrido inicial α × bajada de ε** (γ = 0,99; 5 semillas). Mejor: α = 0,05 y ε→0,999 con ≈ 818.
+2. **Ronda 1: α × γ** (ε fijo en 0,999; 10 semillas, `results/barrido_alfa_gamma.csv`). Mejor: **α = 0,5 y γ = 0,9** (≈ 850).
+   Un pasito grande solo funciona con γ bajo: α = 0,5 con γ = 0,995 da ≈ 694. Con los pedidos tardando 4 días en llegar, mirar ≈ 10 días hacia delante basta.
+3. **Ronda 2: ritmo de bajada de ε** (α = 0,5, γ = 0,9; 10 semillas, `results/barrido_epsilon.csv`). Se probó que ε llegue al mínimo en el mes 300, 750 (el 25 % del entrenamiento), 1.500, 2.250 y 3.000.
+   Todos dan entre 842 y 869: el ritmo de ε importa poco, y la diferencia entre ellos cae dentro del ruido (una repetición casi idéntica de la misma configuración varió ≈ 20 puntos).
+   Se mantiene 3.000 (multiplicador 0,999).
+
+Ajustes finales: **α = 0,5, γ = 0,9, ε de 1 a 0,05 con multiplicador 0,999, 3.000 episodios.**
+
+### Examen final
 
 Beneficio medio por episodio de 30 días, evaluación voraz (ε = 0) en 50 episodios con semillas 1000–1049:
 
@@ -78,12 +96,12 @@ Beneficio medio por episodio de 30 días, evaluación voraz (ε = 0) en 50 episo
 |---|---|---|
 | Azar (pedidos continuos) | ≈ −30.390 | ≈ 2.720 (entre episodios) |
 | Azar con las mismas 125 acciones | ≈ 485 | ≈ 133 (entre episodios) |
-| **Q-learning con tabla** (α = 0,05; bajada de ε = 0,999; 3.000 episodios) | **≈ 816** | **≈ 48 (entre 5 semillas)** |
+| Q-learning con tabla, ajustes iniciales (α = 0,05; γ = 0,99) | ≈ 816 | ≈ 48 (entre 5 semillas) |
+| **Q-learning con tabla, ajustes finales (α = 0,5; γ = 0,9)** | **≈ 860** | **≈ 11 (entre 5 semillas)** |
 | Base-stock (200, 100, 100) | ≈ 857 | ≈ 21 (entre episodios) |
 
-El Q-learning supera con claridad al azar justo y llega a ≈ 95 % del beneficio de base-stock, sin alcanzarlo de forma consistente
-(dos de cinco semillas lo igualan o superan ligeramente, dentro del ruido).
-Datos en `results/baselines.csv`, `results/q_evaluacion.csv`, `results/barrido_q.csv` y `results/q_entrenamiento.csv`; figuras en `results/figures/`.
+La libreta bien ajustada **iguala** a la regla base-stock (860 frente a 857; la diferencia está dentro del ruido) y su resultado es mucho más estable entre semillas.
+Datos en `results/baselines.csv`, `results/q_evaluacion.csv`, `results/q_entrenamiento.csv` y los CSV de los barridos; figuras en `results/figures/`.
 
 ## Declaración de uso de IA
 
