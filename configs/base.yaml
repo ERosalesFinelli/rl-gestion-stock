@@ -39,3 +39,12 @@ barrido_q:
   alfa: [0.01, 0.05, 0.1, 0.3, 0.5]                 # tamaño del pasito (5 valores)
   decaimiento: [0.99, 0.995, 0.999, 0.9995, 0.9999] # lo rápido que baja la exploración (5 valores)
   procesos: 24                                      # pruebas que se hacen a la vez
+
+
+# Ronda 1 del barrido (la pide el profesor): alfa frente a gamma, con epsilon fijo.
+# 10 semillas para que haya menos ruido.
+barrido_alfa_gamma:
+  alfa: [0.01, 0.05, 0.1, 0.3, 0.5]
+  gamma: [0.80, 0.90, 0.95, 0.99, 0.995]
+  semillas: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  procesos: 24
