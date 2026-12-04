@@ -57,3 +57,10 @@ barrido_epsilon:
   mes_minimo: [300, 750, 1500, 2250, 3000]   # 10%, 25%, 50%, 75% y 100% de los 3000 meses
   semillas: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
   procesos: 24
+
+# DQN (red neuronal). Se irá ampliando.
+dqn:
+  # Cada dato del parte se divide por su escala (más o menos su valor máximo) para dejarlo entre 0 y 1.
+  # Orden: demanda de ayer, clientes sin atender, stock tienda, stock distribuidor, stock fábrica,
+  #        8 pedidos en camino, día del episodio, multiplicador de la demanda.
+  escala_obs: [40, 200, 250, 450, 600, 100, 100, 100, 100, 100, 100, 100, 100, 30, 1]
