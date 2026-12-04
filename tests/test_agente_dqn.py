@@ -96,6 +96,30 @@ def test_aprender_cambia_la_red_pero_no_la_objetivo():
     assert all(torch.equal(a, p) for a, p in zip(antes_obj, ag.red_objetivo.parameters()))
 
 
+def test_double_dqn_elige_con_la_red_y_valora_con_la_objetivo():
+    torch.manual_seed(1)
+    normal = AgenteDQN(15, 125, [1.0] * 15, gamma=0.9, doble=False)
+    doble = AgenteDQN(15, 125, [1.0] * 15, gamma=0.9, doble=True)
+    # La red actual se desvía de su copia, para que las dos tengan opiniones distintas
+    for ag in (normal, doble):
+        with torch.no_grad():
+            for p in ag.red.parameters():
+                p.add_(torch.randn_like(p) * 0.5)
+    partes_nuevos = torch.rand(32, 15)
+    recompensas, terminados = torch.zeros(32), torch.zeros(32)
+
+    objetivo_doble = doble.calcular_objetivo(recompensas, partes_nuevos, terminados)
+    objetivo_normal = normal.calcular_objetivo(recompensas, partes_nuevos, terminados)
+
+    # A mano: la red actual elige, la objetivo valora
+    elegida = doble.red(partes_nuevos).argmax(dim=1)
+    nota = doble.red_objetivo(partes_nuevos)[torch.arange(32), elegida]
+    assert torch.allclose(objetivo_doble, 0.9 * nota)
+    # Valorar una acción cualquiera nunca da más que la mejor: el doble nunca sobrestima más que el normal
+    assert (objetivo_doble <= objetivo_normal + 1e-6).all()
+    assert not torch.allclose(objetivo_doble, objetivo_normal)
+
+
 if __name__ == "__main__":
     test_la_copia_empieza_igual_y_se_queda_quieta()
     test_la_red_objetivo_no_se_aprende()
@@ -105,4 +129,5 @@ if __name__ == "__main__":
     test_elegir_explorando_prueba_de_todo()
     test_aprender_reduce_el_error()
     test_aprender_cambia_la_red_pero_no_la_objetivo()
+    test_double_dqn_elige_con_la_red_y_valora_con_la_objetivo()
     print("Todo correcto")

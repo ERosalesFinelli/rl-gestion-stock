@@ -67,7 +67,7 @@ dqn:
   # ---- ajustes del entrenamiento (valores de partida, aún sin ajustar) ----
   neuronas: 128                   # neuronas de cada una de las dos capas ocultas
   gamma: 0.9                      # cuánto importa el futuro (el que salió bien en la libreta)
-  tasa_aprendizaje: 0.001         # tamaño del pasito del optimizador Adam
+  tasa_aprendizaje: 0.0003        # elegida con el barrido (zona plana 0.0001-0.001; 0.01 rompe)
   escala_recompensa: 50           # los beneficios se dividen por esto para trabajar con números pequeños
   capacidad: 50000                # recuerdos que guarda el almacén
   tamano_lote: 64                 # recuerdos que se usan en cada corrección
@@ -77,6 +77,7 @@ dqn:
   eps_inicial: 1.0
   eps_final: 0.05
   fraccion_exploracion: 0.5       # epsilon llega al mínimo a mitad del entrenamiento
+  doble: false                    # false = DQN normal, true = Double DQN  
   dispositivo: cpu                # "cpu" o "cuda" (la tarjeta gráfica)
 
 

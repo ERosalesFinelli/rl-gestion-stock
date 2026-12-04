@@ -22,19 +22,21 @@ class PoliticaDQN:
         return self.agente.elegir(obs, epsilon=0.0)
 
 
-def entrenar_dqn(config, semilla, dispositivo="cpu", episodios=None):
+def entrenar_dqn(config, semilla, dispositivo="cpu", episodios=None, doble=None):
     """Entrena una DQN jugando 'episodios' meses de 30 días.
 
+    Si doble es True se usa Double DQN; si es None se mira "doble" en el bloque dqn del YAML.
     Devuelve (agente, beneficios de cada mes de entrenamiento, segundos que ha tardado).
     """
     hp = config["dqn"]
     episodios = episodios or hp["episodios"]
+    doble = hp.get("doble", False) if doble is None else doble
     env = crear_entorno(config, discreto=True)
     n_entradas = env.observation_space.shape[0]
 
     agente = AgenteDQN(n_entradas, env.action_space.n, hp["escala_obs"], hp["gamma"],
                        dispositivo, semilla, hp["neuronas"], hp["tasa_aprendizaje"],
-                       hp["escala_recompensa"])
+                       hp["escala_recompensa"], doble)
     almacen = AlmacenRecuerdos(hp["capacidad"], n_entradas, semilla)
 
     # epsilon baja de eps_inicial a eps_final durante la primera 'fraccion_exploracion' de los meses

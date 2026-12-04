@@ -10,12 +10,13 @@ from rlstock.red_q import RedQ
 
 class AgenteDQN:
     def __init__(self, n_entradas, n_acciones, escala, gamma, dispositivo="cpu", semilla=0,
-                 neuronas=128, tasa_aprendizaje=1e-3, escala_recompensa=1.0):
+                 neuronas=128, tasa_aprendizaje=1e-3, escala_recompensa=1.0, doble=False):
         torch.manual_seed(semilla)             # los pesos iniciales (al azar) serán siempre los mismos
         self.rng = np.random.default_rng(semilla)
         self.n_acciones = n_acciones
         self.gamma = gamma
         self.escala_recompensa = escala_recompensa
+        self.doble = doble                     # True = Double DQN, False = DQN normal
         self.dispositivo = dispositivo
         self.red = RedQ(n_entradas, n_acciones, escala, neuronas).to(dispositivo)
         # La red objetivo es una COPIA de la red, que se queda quieta y se actualiza solo de vez en cuando
@@ -42,15 +43,22 @@ class AgenteDQN:
     def calcular_objetivo(self, recompensas, partes_nuevos, terminados):
         """La 'respuesta correcta' a la que debe acercarse la red:
 
-            objetivo = recompensa + gamma * (mejor nota de mañana según la red objetivo)
+            objetivo = recompensa + gamma * (nota de mañana)
 
         Si el episodio terminó de verdad, no hay mañana y solo cuenta la recompensa.
         (La recompensa se divide por 'escala_recompensa' para trabajar con números pequeños.)
+
+        DQN normal:  la nota de mañana es la MEJOR nota según la red objetivo (elige y valora la misma red).
+        Double DQN:  la red ACTUAL elige la mejor acción de mañana y la red OBJETIVO le pone la nota.
         """
         with torch.no_grad():                  # aquí no se aprende nada, solo se calcula
-            notas_de_manana = self.red_objetivo(partes_nuevos)       # 125 notas por cada parte
-            mejor_de_manana = notas_de_manana.max(dim=1).values      # la más alta de cada fila
-        return recompensas / self.escala_recompensa + self.gamma * mejor_de_manana * (1.0 - terminados)
+            notas_objetivo = self.red_objetivo(partes_nuevos)        # 125 notas por cada parte
+            if self.doble:
+                elegida = self.red(partes_nuevos).argmax(dim=1, keepdim=True)    # quién elige: la red actual
+                nota_de_manana = notas_objetivo.gather(1, elegida).squeeze(1)    # quién valora: la objetivo
+            else:
+                nota_de_manana = notas_objetivo.max(dim=1).values                # elige y valora la objetivo
+        return recompensas / self.escala_recompensa + self.gamma * nota_de_manana * (1.0 - terminados)
 
     # ---------- aprender ----------
     def aprender(self, lote):
