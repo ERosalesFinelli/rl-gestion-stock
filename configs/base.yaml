@@ -78,3 +78,12 @@ dqn:
   eps_final: 0.05
   fraccion_exploracion: 0.5       # epsilon llega al mínimo a mitad del entrenamiento
   dispositivo: cpu                # "cpu" o "cuda" (la tarjeta gráfica)
+
+
+
+# Barrido del DQN: 5 x 5 combinaciones x 10 semillas = 250 entrenamientos (se evalúa en validación)
+barrido_dqn:
+  tasa_aprendizaje: [0.0001, 0.0003, 0.001, 0.003, 0.01]
+  pasos_entre_copias: [100, 250, 500, 1000, 2000]
+  semillas: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  procesos: 10
