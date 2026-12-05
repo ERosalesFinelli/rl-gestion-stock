@@ -45,10 +45,11 @@ def entrenar_dqn(config, semilla, dispositivo="cpu", episodios=None, doble=None,
     episodios = episodios or hp["episodios"]
     doble = hp.get("doble", False) if doble is None else doble
     n_pasos = hp.get("n_pasos", 1) if n_pasos is None else n_pasos
-    env = crear_entorno(config, discreto=True)
+    env = crear_entorno(config, discreto=True, con_posicion=hp.get("posicion", False))
     n_entradas = env.observation_space.shape[0]
 
-    agente = AgenteDQN(n_entradas, env.action_space.n, hp["escala_obs"], hp["gamma"],
+    escala = hp["escala_obs"] + (hp["escala_posicion"] if hp.get("posicion", False) else [])
+    agente = AgenteDQN(n_entradas, env.action_space.n, escala, hp["gamma"],
                        dispositivo, semilla, hp["neuronas"], hp["tasa_aprendizaje"],
                        hp["escala_recompensa"], doble)
     almacen = AlmacenRecuerdos(hp["capacidad"], n_entradas, semilla)

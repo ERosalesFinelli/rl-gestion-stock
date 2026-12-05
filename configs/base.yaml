@@ -77,6 +77,8 @@ dqn:
   eps_inicial: 1.0
   eps_final: 0.05
   fraccion_exploracion: 0.5       # epsilon llega al mínimo a mitad del entrenamiento
+  posicion: false                 # true = el parte lleva 5 números extra (stock + pedidos en camino)
+  escala_posicion: [300, 500, 600, 800, 1200]   # escala de esos 5 números (solo se usa si posicion: true)
   doble: false                    # false = DQN normal, true = Double DQN  
   n_pasos: 1                      # días que se suman en cada recuerdo (1 = DQN normal; >1 = retornos a n pasos)
   dispositivo: cpu                # "cpu" o "cuda" (la tarjeta gráfica)
@@ -98,3 +100,16 @@ barrido_base_stock:
   distribuidor: [120, 160, 200, 240, 280, 320, 400]
   fabrica: [0, 10, 20, 30, 40, 50, 60]
   procesos: 8
+
+
+
+# Prueba de mejoras del DQN, una por una (10 semillas cada una)
+ablacion_dqn:
+  semillas: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  procesos: 10
+  variantes:
+    base: {}
+    n_pasos_5: {n_pasos: 5, gamma: 0.95}
+    gamma_099: {gamma: 0.99}
+    posicion: {posicion: true}
+    entrenar_6000: {episodios: 6000}

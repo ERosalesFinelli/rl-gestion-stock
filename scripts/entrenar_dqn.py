@@ -5,6 +5,7 @@ Las semillas se reparten en procesos distintos de la CPU, así que tardan lo mis
 Uso (desde la carpeta principal del repositorio):
     python scripts/entrenar_dqn.py          # DQN normal   -> results/dqn_*.csv, models/dqn_semilla*.pt
     python scripts/entrenar_dqn.py doble    # Double DQN   -> results/ddqn_*.csv, models/ddqn_semilla*.pt
+    python scripts/entrenar_dqn.py 6000     # DQN con 6000 meses -> results/dqn_6000m_*.csv, models/dqn_6000m_semilla*.pt
 """
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -42,7 +43,9 @@ if __name__ == "__main__":            # imprescindible en Windows con procesos
     nombre = "ddqn" if doble else "dqn"
     numeros = [a for a in sys.argv[1:] if a.isdigit()]
     episodios = int(numeros[0]) if numeros else None      # solo para pruebas rápidas
-    print("Método:", "Double DQN" if doble else "DQN normal")
+    if episodios:
+        nombre += f"_{episodios}m"                          # no pisa los resultados con los meses del YAML
+    print("Método:", "Double DQN" if doble else "DQN normal", f"({episodios or config['dqn']['episodios']} meses)")
     (RAIZ / "results" / "models").mkdir(parents=True, exist_ok=True)
 
     semillas = config["semillas"]["entrenamiento"]
