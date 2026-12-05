@@ -78,6 +78,7 @@ dqn:
   eps_final: 0.05
   fraccion_exploracion: 0.5       # epsilon llega al mínimo a mitad del entrenamiento
   doble: false                    # false = DQN normal, true = Double DQN  
+  n_pasos: 1                      # días que se suman en cada recuerdo (1 = DQN normal; >1 = retornos a n pasos)
   dispositivo: cpu                # "cpu" o "cuda" (la tarjeta gráfica)
 
 

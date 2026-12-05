@@ -120,6 +120,32 @@ def test_double_dqn_elige_con_la_red_y_valora_con_la_objetivo():
     assert not torch.allclose(objetivo_doble, objetivo_normal)
 
 
+def test_retorno_a_n_pasos_descuenta_con_gamma_elevado_a_los_dias():
+    ag = hacer_agente(gamma=0.5, escala_recompensa=1.0)
+    partes_nuevos = torch.rand(3, 15)
+    recompensas, terminados = torch.tensor([1.0, 2.0, 3.0]), torch.zeros(3)
+    un_dia = ag.calcular_objetivo(recompensas, partes_nuevos, terminados)
+    con_pasos = ag.calcular_objetivo(recompensas, partes_nuevos, terminados, torch.tensor([1.0, 2.0, 3.0]))
+    nota = ag.red_objetivo(partes_nuevos).max(dim=1).values
+    assert torch.allclose(un_dia, recompensas + 0.5 * nota)
+    assert torch.allclose(con_pasos, recompensas + torch.tensor([0.5, 0.25, 0.125]) * nota)
+
+
+def test_guardar_n_pasos_suma_los_beneficios_descontados():
+    import numpy as np
+    from collections import deque
+    from rlstock.almacen import AlmacenRecuerdos
+    from rlstock.entrenamiento_dqn import _guardar_n_pasos
+    alm = AlmacenRecuerdos(capacidad=5, n_entradas=2)
+    cola = deque([(np.array([1.0, 1.0]), 7, 10.0), (np.array([2.0, 2.0]), 8, 20.0), (np.array([3.0, 3.0]), 9, 30.0)])
+    _guardar_n_pasos(alm, cola, 0.5, np.array([4.0, 4.0]), False)
+    assert len(alm) == 1
+    assert alm.acciones[0] == 7                         # empieza en el día más antiguo
+    assert alm.recompensas[0] == 10 + 0.5 * 20 + 0.25 * 30
+    assert alm.pasos[0] == 3 and alm.terminados[0] == 0
+    assert alm.partes_nuevos[0].tolist() == [4.0, 4.0]
+
+
 if __name__ == "__main__":
     test_la_copia_empieza_igual_y_se_queda_quieta()
     test_la_red_objetivo_no_se_aprende()
@@ -130,4 +156,6 @@ if __name__ == "__main__":
     test_aprender_reduce_el_error()
     test_aprender_cambia_la_red_pero_no_la_objetivo()
     test_double_dqn_elige_con_la_red_y_valora_con_la_objetivo()
+    test_retorno_a_n_pasos_descuenta_con_gamma_elevado_a_los_dias()
+    test_guardar_n_pasos_suma_los_beneficios_descontados()
     print("Todo correcto")

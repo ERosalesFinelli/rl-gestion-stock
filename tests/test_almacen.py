@@ -34,21 +34,22 @@ def test_pisa_los_mas_antiguos():
 def test_forma_y_tipos_de_la_muestra():
     alm = AlmacenRecuerdos(capacidad=10, n_entradas=3)
     guardar_n(alm, 10)
-    partes, acciones, recompensas, nuevos, terminados = alm.muestrear(4)
+    partes, acciones, recompensas, nuevos, terminados, pasos = alm.muestrear(4)
     assert partes.shape == (4, 3) and nuevos.shape == (4, 3)
     assert acciones.shape == (4,) and acciones.dtype == torch.int64
     assert recompensas.shape == (4,) and terminados.shape == (4,)
-    assert partes.dtype == torch.float32
+    assert partes.dtype == torch.float32 and pasos.shape == (4,)
 
 
 def test_los_datos_de_un_recuerdo_van_juntos():
     alm = AlmacenRecuerdos(capacidad=10, n_entradas=3)
     guardar_n(alm, 10)
-    partes, acciones, recompensas, nuevos, terminados = alm.muestrear(8)
+    partes, acciones, recompensas, nuevos, terminados, pasos = alm.muestrear(8)
     assert torch.equal(partes[:, 0].long(), acciones)                 # parte k <-> acción k
     assert torch.allclose(recompensas, 10.0 * acciones.float())       # recompensa 10*k
     assert torch.equal(nuevos[:, 0], partes[:, 0] + 1)                # parte nuevo = k+1
     assert torch.equal(terminados, (acciones == 4).float())           # solo el 4 es final
+    assert torch.equal(pasos, torch.ones(8))                          # por defecto cada recuerdo cubre 1 día
 
 
 def test_misma_semilla_misma_muestra():

@@ -40,13 +40,16 @@ class AgenteDQN:
         """Pone la red objetivo igual que la red actual (se hace cada cierto número de pasos)."""
         self.red_objetivo.load_state_dict(self.red.state_dict())
 
-    def calcular_objetivo(self, recompensas, partes_nuevos, terminados):
+    def calcular_objetivo(self, recompensas, partes_nuevos, terminados, pasos=None):
         """La 'respuesta correcta' a la que debe acercarse la red:
 
             objetivo = recompensa + gamma * (nota de mañana)
 
         Si el episodio terminó de verdad, no hay mañana y solo cuenta la recompensa.
         (La recompensa se divide por 'escala_recompensa' para trabajar con números pequeños.)
+
+        Con retornos a n pasos, 'recompensas' ya es la suma de varios días (descontados) y el futuro
+        se descuenta con gamma elevado al número de días que pasaron ('pasos'). Por defecto, 1 día.
 
         DQN normal:  la nota de mañana es la MEJOR nota según la red objetivo (elige y valora la misma red).
         Double DQN:  la red ACTUAL elige la mejor acción de mañana y la red OBJETIVO le pone la nota.
@@ -58,16 +61,18 @@ class AgenteDQN:
                 nota_de_manana = notas_objetivo.gather(1, elegida).squeeze(1)    # quién valora: la objetivo
             else:
                 nota_de_manana = notas_objetivo.max(dim=1).values                # elige y valora la objetivo
-        return recompensas / self.escala_recompensa + self.gamma * nota_de_manana * (1.0 - terminados)
+        descuento = self.gamma if pasos is None else self.gamma ** pasos
+        return recompensas / self.escala_recompensa + descuento * nota_de_manana * (1.0 - terminados)
 
     # ---------- aprender ----------
     def aprender(self, lote):
         """Un paso de aprendizaje con un puñado de recuerdos. Devuelve el error de este paso."""
-        partes, acciones, recompensas, partes_nuevos, terminados = lote
+        partes, acciones, recompensas, partes_nuevos, terminados = lote[:5]
+        pasos = lote[5] if len(lote) > 5 else None                         # días que cubre cada recuerdo
 
         notas = self.red(partes)                                           # 125 notas por cada parte
         nota_del_pedido = notas.gather(1, acciones.unsqueeze(1)).squeeze(1)  # solo la del pedido que se hizo
-        objetivo = self.calcular_objetivo(recompensas, partes_nuevos, terminados)
+        objetivo = self.calcular_objetivo(recompensas, partes_nuevos, terminados, pasos)
 
         error = self.perdida(nota_del_pedido, objetivo)                    # cuánto se equivocó la red
 
