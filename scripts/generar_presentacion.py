@@ -201,9 +201,12 @@ def main():
     datos["meses"] = meses
     datos["mes_representativo"] = representativo
 
-    plantilla = (Path(__file__).parent / "plantilla_presentacion.html").read_text(encoding="utf-8")
+    # Variante: "python scripts/generar_presentacion.py v2" usa el diseño nuevo (plantilla_presentacion_v2.html)
+    variante = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("v2",) else ""
+    sufijo = f"_{variante}" if variante else ""
+    plantilla = (Path(__file__).parent / f"plantilla_presentacion{sufijo}.html").read_text(encoding="utf-8")
     html = plantilla.replace("/*__DATOS__*/null", json.dumps(datos, separators=(",", ":"), ensure_ascii=False))
-    salida = RAIZ / "presentacion" / "index.html"
+    salida = RAIZ / "presentacion" / f"index{sufijo}.html"
     salida.parent.mkdir(exist_ok=True)
     salida.write_text(html, encoding="utf-8")
     print(f"Guardada en {salida} ({salida.stat().st_size / 1e6:.1f} MB). Ábrela con doble clic en el navegador.")
