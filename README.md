@@ -9,7 +9,7 @@ con dos referencias (**agente al azar** y **regla base-stock**, esta última opt
 
 - Entorno: [`gym-invmgmt`](https://pypi.org/project/gym-invmgmt/) (`GymInvMgmt/Serial-v0`), compatible con Gymnasium. No se ha programado ningún entorno propio.
 - Hardware: portátil con Core i9-14900HX (≈ 8.300 pasos/s medidos). Todos los entrenamientos de los resultados se hicieron en **CPU**, repartidos en procesos
-  (la red es pequeña y el cuello de botella es el simulador). `scripts/prueba_dqn.py` compara CPU y GPU (CUDA) con la misma semilla.
+  (la red es pequeña y el cuello de botella es el simulador). `scripts/prueba_dqn.py` compara CPU y GPU (CUDA): con 300 meses de entrenamiento tardó **16 s en CPU y 17 s en GPU**, es decir, la GPU no acelera (red pequeña, el cuello de botella es el simulador). Es una sola medida, en una sola máquina.
 
 ## Resultado en una línea
 
@@ -29,7 +29,7 @@ La mejor IA (**DQN con 6.000 meses de entrenamiento**) gana **885** por mes en e
 | Diagnóstico (DQN frente a base-stock) y ablación de mejoras | hecho |
 | DQN con 6.000 meses | hecho |
 | Presentación interactiva y vídeos | hecho |
-| Comparación CPU frente a GPU (`prueba_dqn.py`) | tiempos por apuntar |
+| Comparación CPU frente a GPU (`prueba_dqn.py`) | hecho (16 s en CPU y 17 s en GPU, 300 meses) |
 | Memoria (6 páginas) | en curso |
 
 ## Instalación (Windows, Python 3.12)
@@ -167,7 +167,7 @@ En total: **745 entrenamientos** y **686 configuraciones** de base-stock; ningun
 
 - Demanda simulada por el entorno; no se ha probado qué pasa si cambia su forma.
 - El diagnóstico usa una sola semilla.
-- La comparación CPU/GPU solo es de una semilla y de una máquina.
+- La comparación CPU/GPU solo es de una semilla, 300 meses y una máquina; los beneficios de esa prueba (711 en CPU, 826 en GPU) son ruido de un entrenamiento tan corto y no se comparan.
 
 ## Presentación y vídeos
 
