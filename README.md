@@ -244,8 +244,7 @@ En total: **745 entrenamientos** (más los 5 del DQN de 50.000 meses) y **686 co
 ## 🎬 Presentación y vídeos
 
 - `presentacion/index_v2.html`: **presentación interactiva final** para la exposición (un solo archivo que funciona sin internet; flechas para avanzar, `F` para pantalla completa). Se regenera con `python scripts/generar_presentacion.py v2`. `presentacion/index.html` es la primera versión.
-- `videos/simulacion.mp4` y `videos/cadena_suministro.mp4`: el agente en acción con datos reales de un mes de examen (el segundo es una escena animada del mismo mes con azar y DQN).
-  El código de este último está en `scripts/video_cadena/`.
+- `videos/simulacion.mp4`: el agente en acción con datos reales de un mes de examen. Se regenera con `python scripts/simulacion.py`.
 
 ## 🤖 Declaración de uso de IA
 
