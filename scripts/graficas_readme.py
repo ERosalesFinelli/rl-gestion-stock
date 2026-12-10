@@ -45,12 +45,12 @@ optim = opt[opt.agente == "base_stock_optimo_discreto"].beneficio
 filas = [("Azar", azar.mean(), desv(azar), GRIS),
          ("Base-stock\na mano", mano.mean(), desv(mano), VERDE)]
 for etiqueta, nombre, color in [("Q-learning\n(tabla)", "q", AZUL), ("DQN\n2.000 meses", "dqn", NARANJA),
-                                ("Double DQN\n2.000 meses", "ddqn", "#e8b27a"), ("DQN\n6.000 meses", "dqn_6000m", ROJO)]:
+                                ("Double DQN\n2.000 meses", "ddqn", "#e8b27a"), ("DQN\n6.000 meses", "dqn_6000m", ROJO), ("DQN\n50.000 meses", "dqn_50000m", "#8c2d2d")]:
     s = por_semilla(nombre)
     filas.append((etiqueta, s.mean(), desv(s), color))
 filas.append(("Base-stock\noptimizado", optim.mean(), desv(optim), NEGRO))
 
-fig, ax = plt.subplots(figsize=(10, 4.8))
+fig, ax = plt.subplots(figsize=(11, 4.8))
 x = np.arange(len(filas))
 ax.bar(x, [f[1] for f in filas], yerr=[f[2] for f in filas], color=[f[3] for f in filas], capsize=4, width=.65)
 for i, f in enumerate(filas):
