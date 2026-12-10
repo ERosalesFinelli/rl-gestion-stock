@@ -33,7 +33,7 @@ metodos = [("q", "Q-learning (tabla, 3.000 meses)", "tab:blue"),
            ("dqn_6000m", "DQN (6.000 meses)", "tab:red")]
 base = pd.read_csv(res / "baselines.csv").groupby("agente")["beneficio"].mean()
 opt = pd.read_csv(res / "base_stock_optimo.csv")
-opt = opt[opt["agente"] == "base_stock_optimo_libre"]["beneficio"].mean()
+opt = opt[opt["agente"] == "base_stock_optimo_discreto"]["beneficio"].mean()
 
 fig, ax = plt.subplots(figsize=(7.2, 4.4))
 for nombre, etiqueta, color in metodos:
