@@ -64,7 +64,7 @@ La mejor IA (**DQN con 6.000 meses de entrenamiento**) gana **885** por mes en e
 | DQN con 50.000 meses (¿sigue mejorando?) | hecho |
 | Presentación interactiva y vídeos | hecho |
 | Comparación CPU frente a GPU (`prueba_dqn.py`) | hecho (16 s en CPU y 17 s en GPU, 300 meses) |
-| Memoria (6 páginas) | en curso |
+| Memoria (6 páginas) | Finalizado |
 
 ## 🔨 Instalación (Windows, Python 3.12)
 
